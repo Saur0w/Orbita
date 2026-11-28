@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PreorderClient from "./PreorderClient";
 import {
+  buildOrganizationJsonLd,
   buildProductJsonLd,
   getSeoContext,
   serializeJsonLd,
@@ -43,13 +44,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PreorderPage() {
-  const { meta } = await getSeoContext();
+  const { locale, meta } = await getSeoContext();
 
   const jsonLdGraph = [
+    buildOrganizationJsonLd(),
     buildProductJsonLd(meta.preorderDescription),
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
+      inLanguage: locale,
       itemListElement: [
         {
           "@type": "ListItem",

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import HomeClient from "@/components/HomeClient";
 import {
+  buildOrganizationJsonLd,
   buildProductJsonLd,
   getSeoContext,
+  ORG_ID,
   serializeJsonLd,
   SITE_URL,
+  WEBSITE_ID,
 } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,24 +38,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const { meta, messages } = await getSeoContext();
+  const { locale, meta, messages } = await getSeoContext();
   const faqEntries = Object.values(messages?.FAQ?.items ?? {});
 
   const jsonLdGraph = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "Orbita",
-      url: SITE_URL,
-      email: "hello@orbitalight.com",
-      logo: `${SITE_URL}/images/og.jpg`,
-    },
+    buildOrganizationJsonLd(),
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": WEBSITE_ID,
       name: "Orbita",
       url: SITE_URL,
+      inLanguage: locale,
       description: meta.description,
+      publisher: {
+        "@id": ORG_ID,
+      },
     },
     buildProductJsonLd(meta.description),
     ...(faqEntries.length > 0
@@ -60,6 +61,7 @@ export default async function HomePage() {
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
+            inLanguage: locale,
             mainEntity: faqEntries.map((item) => ({
               "@type": "Question",
               name: item.question,

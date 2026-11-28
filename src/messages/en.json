@@ -313,5 +313,12 @@
     "preorderOgTitle": "Pre-order Orbital Lamp — Orbita",
     "preorderDescription": "Reserve your Orbita Lamp in brushed Silver or anodized Gold (€800). Portable cordless architectural LED lighting with 12-hour USB-C battery life.",
     "preorderOgImageAlt": "Orbita Lamp Gold edition pre-order preview"
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or may have moved.",
+    "homeCta": "Back to home",
+    "preorderCta": "Pre-order Orbital Lamp"
   }
 }

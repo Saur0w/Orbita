@@ -18,7 +18,7 @@ export default function Source() {
                 alt={t("diagramAlt")}
                 width={1774}
                 height={887}
-                priority
+                sizes="(max-width: 768px) 100vw, 1180px"
                 className={styles.diagramImg}
             />
           </div>

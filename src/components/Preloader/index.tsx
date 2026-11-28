@@ -28,7 +28,7 @@ const SLOT_GAP_EM = 1.32;
 
 export default function Preloader({ onComplete, onStartReveal }: PreloaderProps) {
     const rootRef = useRef<HTMLDivElement>(null);
-    const titleRef = useRef<HTMLHeadingElement>(null);
+    const titleRef = useRef<HTMLParagraphElement>(null);
     const leftWordRef = useRef<HTMLSpanElement>(null);
     const rightWordRef = useRef<HTMLSpanElement>(null);
     const iconSlotRef = useRef<HTMLSpanElement>(null);
@@ -273,7 +273,7 @@ export default function Preloader({ onComplete, onStartReveal }: PreloaderProps)
             </svg>
 
             <div className={styles.textLayer}>
-                <h1 ref={titleRef} className={styles.brandTitle}>
+                <p ref={titleRef} className={styles.brandTitle}>
                     <span ref={leftWordRef} className={`${styles.word} ${styles.leftWord}`}>
                         Orbital
                     </span>
@@ -281,7 +281,7 @@ export default function Preloader({ onComplete, onStartReveal }: PreloaderProps)
                     <span ref={rightWordRef} className={`${styles.word} ${styles.rightWord}`}>
                         Lamp
                     </span>
-                </h1>
+                </p>
             </div>
         </div>
     );

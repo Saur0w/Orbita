@@ -326,7 +326,12 @@ export default function Finish() {
       <div className={styles.bottomBar}>
         <div className={styles.previewCard}>
           <div className={styles.previewThumb}>
-            <Image src="/images/lamp.jpg" alt={t("previewAlt")} fill /> 
+            <Image
+              src="/images/lamp.jpg"
+              alt={t("previewAlt")}
+              fill
+              sizes="(max-width: 768px) 42px, 240px"
+            />
           </div>
           <Link
             href="/preorder"

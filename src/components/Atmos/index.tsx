@@ -276,14 +276,14 @@ export default function Atmos() {
         <span className={styles.tag} ref={tagRef}>
           {t("tag")}
         </span>
-          <h1 className={styles.title} ref={titleRef} key={locale}>
+          <h2 className={styles.title} ref={titleRef} key={locale}>
             <span>{t("titleLine1")}</span>
             <span className={styles.fourRow}>
             {t("titleLine2")}
               <sup className={styles.sup}>(4)</sup>
           </span>
             <span>{t("titleLine3")}</span>
-          </h1>
+          </h2>
         </div>
 
         <div className={styles.pinWrapper} ref={pinWrapperRef}>

@@ -313,5 +313,12 @@
     "preorderOgTitle": "Orbital Lamp vorbestellen — Orbita",
     "preorderDescription": "Reservieren Sie die Orbita Lamp in gebürstetem Silber oder eloxiertem Gold (€800). Kabellose LED-Tischleuchte mit bis zu 12 Stunden Akkulaufzeit.",
     "preorderOgImageAlt": "Orbita Lamp Gold Vorschau zur Vorbestellung"
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Seite nicht gefunden",
+    "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "homeCta": "Zur Startseite",
+    "preorderCta": "Orbital Lamp vorbestellen"
   }
 }

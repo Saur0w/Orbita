@@ -3,6 +3,10 @@ import { getLocale, getMessages } from "next-intl/server";
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://orbita-lamp.vercel.app";
 
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const PRODUCT_ID = `${SITE_URL}/#product`;
+
 export interface MetadataMessages {
   title: string;
   ogTitle: string;
@@ -86,12 +90,28 @@ export async function getSeoContext() {
 }
 
 /**
+ * Builds Schema.org Organization JSON-LD for Orbita.
+ */
+export function buildOrganizationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: "Orbita",
+    url: SITE_URL,
+    email: "hello@orbitalight.com",
+    logo: `${SITE_URL}/images/og.jpg`,
+  };
+}
+
+/**
  * Builds Schema.org Product JSON-LD for Orbita Lamp.
  */
 export function buildProductJsonLd(description: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": PRODUCT_ID,
     name: "Orbita Lamp",
     description,
     brand: {
@@ -109,6 +129,9 @@ export function buildProductJsonLd(description: string) {
       price: "800",
       availability: "https://schema.org/PreOrder",
       itemCondition: "https://schema.org/NewCondition",
+      seller: {
+        "@id": ORG_ID,
+      },
     },
   };
 }

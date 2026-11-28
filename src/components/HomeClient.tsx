@@ -77,27 +77,29 @@ export default function HomeClient() {
   }, [isReady]);
 
   return (
-    <main className={styles.main}>
+    <>
       <Preloader
         onStartReveal={() => setIsPortalOpen(true)}
         onComplete={() => setIsReady(true)}
       />
       <Header isReady={isReady} />
-      <Landing isPortalOpen={isPortalOpen} />
-      <Des />
-      <Atmos />
-      <Features />
-      <Upscale />
-      <Mat />
-      <Swtich />
-      <Finish />
-      <Tech />
-      <Source />
-      <USB />
-      <Sus />
-      <Philo />
-      <FAQ />
+      <main className={styles.main}>
+        <Landing isPortalOpen={isPortalOpen} />
+        <Des />
+        <Atmos />
+        <Features />
+        <Upscale />
+        <Mat />
+        <Swtich />
+        <Finish />
+        <Tech />
+        <Source />
+        <USB />
+        <Sus />
+        <Philo />
+        <FAQ />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }
