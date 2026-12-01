@@ -2,7 +2,7 @@
 
 import styles from "./style.module.scss";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { useState, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import gsap from "gsap";
@@ -57,103 +57,131 @@ export default function PreorderClient() {
     };
 
     useGSAP(
-        () => {
-            if (!titleRef.current) return;
+        (_, contextSafe) => {
+            if (!contextSafe) return;
+            if (
+                typeof window !== "undefined" &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+                return;
+            }
 
-            const titleSplit = new SplitText(titleRef.current, {
-                type: "lines",
-                mask: "lines",
-                linesClass: `${styles.splitLine} splitLine`,
-            });
-
+            let isCancelled = false;
+            let titleSplit: SplitText | null = null;
             let colorLabelSplit: SplitText | null = null;
-            if (colorLabelRef.current) {
-                colorLabelSplit = new SplitText(colorLabelRef.current, {
-                    type: "lines",
-                    mask: "lines",
-                    linesClass: `${styles.splitLine} splitLine`,
-                });
-            }
-
             let disclaimerSplit: SplitText | null = null;
-            if (disclaimerRef.current) {
-                disclaimerSplit = new SplitText(disclaimerRef.current, {
+            let tl: gsap.core.Timeline | null = null;
+
+            const startReveal = contextSafe(() => {
+                if (isCancelled || !titleRef.current) return;
+
+                titleSplit = new SplitText(titleRef.current, {
                     type: "lines",
                     mask: "lines",
                     linesClass: `${styles.splitLine} splitLine`,
                 });
-            }
 
-            const allLines = [
-                ...titleSplit.lines,
-                ...(priceInnerRef.current ? [priceInnerRef.current] : []),
-                ...(colorLabelSplit ? colorLabelSplit.lines : []),
-                ...(disclaimerSplit ? disclaimerSplit.lines : []),
-            ];
+                if (colorLabelRef.current) {
+                    colorLabelSplit = new SplitText(colorLabelRef.current, {
+                        type: "lines",
+                        mask: "lines",
+                        linesClass: `${styles.splitLine} splitLine`,
+                    });
+                }
 
-            gsap.set(allLines, { yPercent: 120 });
+                if (disclaimerRef.current) {
+                    disclaimerSplit = new SplitText(disclaimerRef.current, {
+                        type: "lines",
+                        mask: "lines",
+                        linesClass: `${styles.splitLine} splitLine`,
+                    });
+                }
 
-            const tl = gsap.timeline({
-                delay: 0.25,
-                onComplete: () => {
-                    colorLabelSplit?.revert();
-                    disclaimerSplit?.revert();
-                },
+                const allLines = [
+                    ...titleSplit.lines,
+                    ...(priceInnerRef.current ? [priceInnerRef.current] : []),
+                    ...(colorLabelSplit ? colorLabelSplit.lines : []),
+                    ...(disclaimerSplit ? disclaimerSplit.lines : []),
+                ];
+
+                gsap.set(allLines, { yPercent: 120 });
+
+                tl = gsap.timeline({
+                    delay: 0.25,
+                    onComplete: () => {
+                        titleSplit?.revert();
+                        titleSplit = null;
+                        colorLabelSplit?.revert();
+                        colorLabelSplit = null;
+                        disclaimerSplit?.revert();
+                        disclaimerSplit = null;
+                        if (priceInnerRef.current) {
+                            gsap.set(priceInnerRef.current, { clearProps: "transform" });
+                        }
+                    },
+                });
+
+                if (titleSplit.lines.length) {
+                    tl.to(
+                        titleSplit.lines,
+                        {
+                            yPercent: 0,
+                            duration: 1.75,
+                            stagger: 0.14,
+                            ease: "preorderLuxury",
+                        },
+                        0
+                    );
+                }
+
+                if (priceInnerRef.current) {
+                    tl.to(
+                        priceInnerRef.current,
+                        {
+                            yPercent: 0,
+                            duration: 1.55,
+                            ease: "preorderLuxury",
+                        },
+                        0.2
+                    );
+                }
+
+                if (colorLabelSplit && colorLabelSplit.lines.length) {
+                    tl.to(
+                        colorLabelSplit.lines,
+                        {
+                            yPercent: 0,
+                            duration: 1.5,
+                            ease: "preorderLuxury",
+                        },
+                        0.35
+                    );
+                }
+
+                if (disclaimerSplit && disclaimerSplit.lines.length) {
+                    tl.to(
+                        disclaimerSplit.lines,
+                        {
+                            yPercent: 0,
+                            duration: 1.5,
+                            stagger: 0.1,
+                            ease: "preorderLuxury",
+                        },
+                        0.46
+                    );
+                }
             });
 
-            if (titleSplit.lines.length) {
-                tl.to(
-                    titleSplit.lines,
-                    {
-                        yPercent: 0,
-                        duration: 1.75,
-                        stagger: 0.14,
-                        ease: "preorderLuxury",
-                    },
-                    0
-                );
-            }
-
-            if (priceInnerRef.current) {
-                tl.to(
-                    priceInnerRef.current,
-                    {
-                        yPercent: 0,
-                        duration: 1.55,
-                        ease: "preorderLuxury",
-                    },
-                    0.2
-                );
-            }
-
-            if (colorLabelSplit && colorLabelSplit.lines.length) {
-                tl.to(
-                    colorLabelSplit.lines,
-                    {
-                        yPercent: 0,
-                        duration: 1.5,
-                        ease: "preorderLuxury",
-                    },
-                    0.35
-                );
-            }
-
-            if (disclaimerSplit && disclaimerSplit.lines.length) {
-                tl.to(
-                    disclaimerSplit.lines,
-                    {
-                        yPercent: 0,
-                        duration: 1.5,
-                        stagger: 0.1,
-                        ease: "preorderLuxury",
-                    },
-                    0.46
-                );
+            if (typeof document !== "undefined" && document.fonts?.status !== "loaded") {
+                void document.fonts.ready.then(startReveal);
+            } else {
+                startReveal();
             }
 
             return () => {
-                tl.kill();
-                titleSplit.revert();
+                isCancelled = true;
+                tl?.kill();
+                titleSplit?.revert();
                 colorLabelSplit?.revert();
                 disclaimerSplit?.revert();
             };

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { useLocale, useTranslations } from "next-intl";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -34,12 +34,21 @@ export default function Philo() {
     useGSAP(
         (_, contextSafe) => {
             if (!contextSafe) return;
+            if (
+                typeof window !== "undefined" &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+                return;
+            }
 
             let isCancelled = false;
+            let hasTitleRevealed = false;
+            let hasInfoRevealed = false;
             let headerTitleSplit: SplitText | null = null;
             let infoHeadingSplit: SplitText | null = null;
             let titleTween: gsap.core.Tween | null = null;
             let infoTimeline: gsap.core.Timeline | null = null;
+            let tagTween: gsap.core.Tween | null = null;
 
             const cleanupSplitAnimations = () => {
                 titleTween?.scrollTrigger?.kill();
@@ -81,21 +90,27 @@ export default function Philo() {
                         linesClass: `${styles.splitLine} splitLine`,
                     });
 
-                    titleTween = gsap.fromTo(
-                        headerTitleSplit.lines,
-                        { yPercent: 120 },
-                        {
-                            yPercent: 0,
-                            duration: 1.15,
-                            stagger: 0.12,
-                            ease: "power4.out",
-                            scrollTrigger: {
-                                trigger: titleRef.current,
-                                start: "top 85%",
-                                toggleActions: "play none none reverse",
-                            },
-                        }
-                    );
+                    if (!hasTitleRevealed) {
+                        titleTween = gsap.fromTo(
+                            headerTitleSplit.lines,
+                            { yPercent: 120 },
+                            {
+                                yPercent: 0,
+                                duration: 1.15,
+                                stagger: 0.12,
+                                ease: "power4.out",
+                                clearProps: "transform",
+                                onStart: () => {
+                                    hasTitleRevealed = true;
+                                },
+                                scrollTrigger: {
+                                    trigger: titleRef.current,
+                                    start: "top 85%",
+                                    toggleActions: "play none none none",
+                                },
+                            }
+                        );
+                    }
                 }
 
                 if (infoHeadingRef.current && imageSectionRef.current) {
@@ -105,77 +120,86 @@ export default function Philo() {
                         linesClass: `${styles.splitLine} splitLine`,
                     });
 
-                    const tl = gsap.timeline({
-                        scrollTrigger: {
-                            trigger: imageSectionRef.current,
-                            start: "top 72%",
-                            toggleActions: "play none none reverse",
-                        },
-                    });
+                    if (!hasInfoRevealed) {
+                        const tl = gsap.timeline({
+                            onStart: () => {
+                                hasInfoRevealed = true;
+                            },
+                            scrollTrigger: {
+                                trigger: imageSectionRef.current,
+                                start: "top 80%",
+                                toggleActions: "play none none none",
+                            },
+                        });
 
-                    tl.fromTo(
-                        infoHeadingSplit.lines,
-                        { yPercent: 115, opacity: 0 },
-                        {
-                            yPercent: 0,
-                            opacity: 1,
-                            duration: 1.0,
-                            stagger: 0.1,
-                            ease: "power4.out",
+                        tl.fromTo(
+                            infoHeadingSplit.lines,
+                            { yPercent: 115, opacity: 0 },
+                            {
+                                yPercent: 0,
+                                opacity: 1,
+                                duration: 1.0,
+                                stagger: 0.1,
+                                ease: "power4.out",
+                                clearProps: "transform",
+                            }
+                        );
+
+                        if (elementsListRef.current?.children.length) {
+                            tl.fromTo(
+                                Array.from(elementsListRef.current.children),
+                                { y: 16, opacity: 0 },
+                                {
+                                    y: 0,
+                                    opacity: 1,
+                                    duration: 0.7,
+                                    stagger: 0.08,
+                                    ease: "power3.out",
+                                    clearProps: "transform",
+                                },
+                                "-=0.65"
+                            );
                         }
-                    );
 
-                    if (elementsListRef.current?.children.length) {
-                        tl.fromTo(
-                            Array.from(elementsListRef.current.children),
-                            { y: 16, opacity: 0 },
-                            {
-                                y: 0,
-                                opacity: 1,
-                                duration: 0.7,
-                                stagger: 0.08,
-                                ease: "power3.out",
-                            },
-                            "-=0.65"
-                        );
+                        if (infoDescRef.current) {
+                            tl.fromTo(
+                                infoDescRef.current,
+                                { y: 18, opacity: 0 },
+                                {
+                                    y: 0,
+                                    opacity: 1,
+                                    duration: 0.8,
+                                    ease: "power3.out",
+                                    clearProps: "transform",
+                                },
+                                "-=0.55"
+                            );
+                        }
+
+                        if (ctaRef.current) {
+                            tl.fromTo(
+                                ctaRef.current,
+                                { y: 16, opacity: 0 },
+                                {
+                                    y: 0,
+                                    opacity: 1,
+                                    duration: 0.75,
+                                    ease: "power3.out",
+                                    clearProps: "transform",
+                                },
+                                "-=0.55"
+                            );
+                        }
+
+                        infoTimeline = tl;
                     }
-
-                    if (infoDescRef.current) {
-                        tl.fromTo(
-                            infoDescRef.current,
-                            { y: 18, opacity: 0 },
-                            {
-                                y: 0,
-                                opacity: 1,
-                                duration: 0.8,
-                                ease: "power3.out",
-                            },
-                            "-=0.55"
-                        );
-                    }
-
-                    if (ctaRef.current) {
-                        tl.fromTo(
-                            ctaRef.current,
-                            { y: 16, opacity: 0 },
-                            {
-                                y: 0,
-                                opacity: 1,
-                                duration: 0.75,
-                                ease: "power3.out",
-                            },
-                            "-=0.55"
-                        );
-                    }
-
-                    infoTimeline = tl;
                 }
             });
 
             initSplitText();
 
             if (tagRef.current) {
-                gsap.fromTo(
+                tagTween = gsap.fromTo(
                     tagRef.current,
                     { y: 24, opacity: 0 },
                     {
@@ -183,10 +207,11 @@ export default function Philo() {
                         opacity: 1,
                         duration: 0.9,
                         ease: "power3.out",
+                        clearProps: "transform",
                         scrollTrigger: {
                             trigger: tagRef.current,
                             start: "top 88%",
-                            toggleActions: "play none none reverse",
+                            toggleActions: "play none none none",
                         },
                     }
                 );
@@ -240,6 +265,8 @@ export default function Philo() {
                 if (typeof window !== "undefined") {
                     window.removeEventListener("load", handleWindowLoad);
                 }
+                tagTween?.scrollTrigger?.kill();
+                tagTween?.revert();
                 cleanupSplitAnimations();
                 mm.revert();
             };

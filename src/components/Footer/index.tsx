@@ -130,19 +130,48 @@ export default function Footer() {
     useGSAP(
         (_, contextSafe) => {
             if (!contextSafe) return;
+            if (
+                typeof window !== "undefined" &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+                return;
+            }
 
             let isCancelled = false;
+            let hasFooterRevealed = false;
             let emailSplit: SplitText | null = null;
             let labelSplit: SplitText | null = null;
             let revealTimeline: gsap.core.Timeline | null = null;
+            let cardTween: gsap.core.Tween | null = null;
+            let creditsTween: gsap.core.Tween | null = null;
+
+            const cleanupSplitAnimations = () => {
+                revealTimeline?.scrollTrigger?.kill();
+                revealTimeline?.revert();
+                revealTimeline = null;
+
+                emailSplit?.revert();
+                emailSplit = null;
+
+                labelSplit?.revert();
+                labelSplit = null;
+
+                const nonSplitTargets = [
+                    topBorderRef.current,
+                    logoRef.current,
+                    ...navLinksRef.current,
+                    ...socialLinksRef.current,
+                ].filter((el): el is HTMLElement => Boolean(el));
+
+                if (nonSplitTargets.length) {
+                    gsap.set(nonSplitTargets, { clearProps: "transform,opacity,scaleX" });
+                }
+            };
 
             const initSplitText = contextSafe(() => {
                 if (isCancelled) return;
 
-                revealTimeline?.scrollTrigger?.kill();
-                revealTimeline?.kill();
-                emailSplit?.revert();
-                labelSplit?.revert();
+                cleanupSplitAnimations();
 
                 if (emailTextRef.current) {
                     emailSplit = new SplitText(emailTextRef.current, {
@@ -166,16 +195,21 @@ export default function Footer() {
                     });
                 }
 
+                if (hasFooterRevealed) return;
+
                 const linkElements = [
                     ...navLinksRef.current,
                     ...socialLinksRef.current,
                 ].filter(Boolean) as HTMLElement[];
 
                 revealTimeline = gsap.timeline({
+                    onStart: () => {
+                        hasFooterRevealed = true;
+                    },
                     scrollTrigger: {
                         trigger: footerRef.current,
                         start: "top 90%",
-                        toggleActions: "play none none reverse",
+                        toggleActions: "play none none none",
                     },
                 });
 
@@ -188,6 +222,7 @@ export default function Footer() {
                             duration: 1.6,
                             ease: "power3.inOut",
                             transformOrigin: "left center",
+                            clearProps: "transform",
                         },
                         0
                     );
@@ -209,26 +244,30 @@ export default function Footer() {
                 }
 
                 if (labelSplit && labelSplit.lines.length > 0) {
-                    revealTimeline.from(
+                    revealTimeline.fromTo(
                         labelSplit.lines,
+                        { yPercent: 115, opacity: 0 },
                         {
-                            yPercent: 115,
-                            opacity: 0,
+                            yPercent: 0,
+                            opacity: 1,
                             duration: 1.35,
                             stagger: 0.09,
                             ease: "luxuryMask",
+                            clearProps: "transform",
                         },
                         0.15
                     );
                 }
 
                 if (emailSplit && emailSplit.lines.length > 0) {
-                    revealTimeline.from(
+                    revealTimeline.fromTo(
                         emailSplit.lines,
+                        { yPercent: 115 },
                         {
-                            yPercent: 115,
+                            yPercent: 0,
                             duration: 1.65,
                             ease: "luxuryMask",
+                            clearProps: "transform",
                         },
                         0.25
                     );
@@ -243,6 +282,7 @@ export default function Footer() {
                             duration: 1.45,
                             stagger: 0.065,
                             ease: "luxuryMask",
+                            clearProps: "transform",
                         },
                         0.32
                     );
@@ -252,32 +292,42 @@ export default function Footer() {
             initSplitText();
 
             if (cardRef.current && imageSectionRef.current) {
-                gsap.from(cardRef.current, {
-                    opacity: 0,
-                    scale: 0.95,
-                    duration: 1.4,
-                    ease: "luxuryMask",
-                    scrollTrigger: {
-                        trigger: imageSectionRef.current,
-                        start: "top 80%",
-                        toggleActions: "play none none reverse",
-                    },
-                });
+                cardTween = gsap.fromTo(
+                    cardRef.current,
+                    { opacity: 0, scale: 0.95 },
+                    {
+                        opacity: 1,
+                        scale: 1,
+                        duration: 1.4,
+                        ease: "luxuryMask",
+                        clearProps: "transform",
+                        scrollTrigger: {
+                            trigger: imageSectionRef.current,
+                            start: "top 82%",
+                            toggleActions: "play none none none",
+                        },
+                    }
+                );
             }
 
             if (creditsRef.current && imageSectionRef.current) {
-                gsap.from(creditsRef.current, {
-                    opacity: 0,
-                    y: 8,
-                    duration: 1.1,
-                    delay: 0.25,
-                    ease: "power2.out",
-                    scrollTrigger: {
-                        trigger: imageSectionRef.current,
-                        start: "top 80%",
-                        toggleActions: "play none none reverse",
-                    },
-                });
+                creditsTween = gsap.fromTo(
+                    creditsRef.current,
+                    { opacity: 0, y: 8 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 1.1,
+                        delay: 0.25,
+                        ease: "power2.out",
+                        clearProps: "transform",
+                        scrollTrigger: {
+                            trigger: imageSectionRef.current,
+                            start: "top 82%",
+                            toggleActions: "play none none none",
+                        },
+                    }
+                );
             }
 
             const mm = gsap.matchMedia();
@@ -364,10 +414,11 @@ export default function Footer() {
 
             return () => {
                 isCancelled = true;
-                revealTimeline?.scrollTrigger?.kill();
-                revealTimeline?.kill();
-                emailSplit?.revert();
-                labelSplit?.revert();
+                cardTween?.scrollTrigger?.kill();
+                cardTween?.revert();
+                creditsTween?.scrollTrigger?.kill();
+                creditsTween?.revert();
+                cleanupSplitAnimations();
                 mm.revert();
             };
         },
