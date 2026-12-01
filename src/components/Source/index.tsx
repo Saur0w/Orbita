@@ -19,6 +19,7 @@ export default function Source() {
                 width={1774}
                 height={887}
                 sizes="(max-width: 768px) 100vw, 1180px"
+                quality={95}
                 className={styles.diagramImg}
             />
           </div>

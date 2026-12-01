@@ -302,9 +302,9 @@ export default function Atmos() {
                         src={item.src}
                         alt={item.alt}
                         fill
-                        sizes="100vw"
+                        sizes="(max-width: 768px) 210vw, 100vw"
+                        quality={95}
                         loading="eager"
-                        unoptimized
                     />
                   </div>
               ))}

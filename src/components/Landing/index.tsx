@@ -451,6 +451,7 @@ export default function Landing({ isPortalOpen }: LandingProps = {}) {
                                 alt={item.alt}
                                 fill
                                 sizes="(max-width: 767px) 56px, 217px"
+                                quality={90}
                                 priority
                             />
                         </div>

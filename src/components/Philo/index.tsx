@@ -41,16 +41,38 @@ export default function Philo() {
             let titleTween: gsap.core.Tween | null = null;
             let infoTimeline: gsap.core.Timeline | null = null;
 
+            const cleanupSplitAnimations = () => {
+                titleTween?.scrollTrigger?.kill();
+                titleTween?.revert();
+                titleTween = null;
+
+                headerTitleSplit?.revert();
+                headerTitleSplit = null;
+
+                infoTimeline?.scrollTrigger?.kill();
+                infoTimeline?.revert();
+                infoTimeline = null;
+
+                infoHeadingSplit?.revert();
+                infoHeadingSplit = null;
+
+                const nonSplitTargets = [
+                    ...(elementsListRef.current
+                        ? Array.from(elementsListRef.current.children)
+                        : []),
+                    infoDescRef.current,
+                    ctaRef.current,
+                ].filter((el): el is Element => Boolean(el));
+
+                if (nonSplitTargets.length) {
+                    gsap.set(nonSplitTargets, { clearProps: "transform,opacity" });
+                }
+            };
+
             const initSplitText = contextSafe(() => {
                 if (isCancelled) return;
 
-                titleTween?.scrollTrigger?.kill();
-                titleTween?.kill();
-                headerTitleSplit?.revert();
-
-                infoTimeline?.scrollTrigger?.kill();
-                infoTimeline?.kill();
-                infoHeadingSplit?.revert();
+                cleanupSplitAnimations();
 
                 if (titleRef.current) {
                     headerTitleSplit = new SplitText(titleRef.current, {
@@ -59,17 +81,21 @@ export default function Philo() {
                         linesClass: `${styles.splitLine} splitLine`,
                     });
 
-                    titleTween = gsap.from(headerTitleSplit.lines, {
-                        yPercent: 120,
-                        duration: 1.15,
-                        stagger: 0.12,
-                        ease: "power4.out",
-                        scrollTrigger: {
-                            trigger: titleRef.current,
-                            start: "top 85%",
-                            toggleActions: "play none none reverse",
-                        },
-                    });
+                    titleTween = gsap.fromTo(
+                        headerTitleSplit.lines,
+                        { yPercent: 120 },
+                        {
+                            yPercent: 0,
+                            duration: 1.15,
+                            stagger: 0.12,
+                            ease: "power4.out",
+                            scrollTrigger: {
+                                trigger: titleRef.current,
+                                start: "top 85%",
+                                toggleActions: "play none none reverse",
+                            },
+                        }
+                    );
                 }
 
                 if (infoHeadingRef.current && imageSectionRef.current) {
@@ -87,20 +113,25 @@ export default function Philo() {
                         },
                     });
 
-                    tl.from(infoHeadingSplit.lines, {
-                        yPercent: 115,
-                        opacity: 0,
-                        duration: 1.0,
-                        stagger: 0.1,
-                        ease: "power4.out",
-                    });
+                    tl.fromTo(
+                        infoHeadingSplit.lines,
+                        { yPercent: 115, opacity: 0 },
+                        {
+                            yPercent: 0,
+                            opacity: 1,
+                            duration: 1.0,
+                            stagger: 0.1,
+                            ease: "power4.out",
+                        }
+                    );
 
                     if (elementsListRef.current?.children.length) {
-                        tl.from(
-                            elementsListRef.current.children,
+                        tl.fromTo(
+                            Array.from(elementsListRef.current.children),
+                            { y: 16, opacity: 0 },
                             {
-                                y: 16,
-                                opacity: 0,
+                                y: 0,
+                                opacity: 1,
                                 duration: 0.7,
                                 stagger: 0.08,
                                 ease: "power3.out",
@@ -110,11 +141,12 @@ export default function Philo() {
                     }
 
                     if (infoDescRef.current) {
-                        tl.from(
+                        tl.fromTo(
                             infoDescRef.current,
+                            { y: 18, opacity: 0 },
                             {
-                                y: 18,
-                                opacity: 0,
+                                y: 0,
+                                opacity: 1,
                                 duration: 0.8,
                                 ease: "power3.out",
                             },
@@ -123,11 +155,12 @@ export default function Philo() {
                     }
 
                     if (ctaRef.current) {
-                        tl.from(
+                        tl.fromTo(
                             ctaRef.current,
+                            { y: 16, opacity: 0 },
                             {
-                                y: 16,
-                                opacity: 0,
+                                y: 0,
+                                opacity: 1,
                                 duration: 0.75,
                                 ease: "power3.out",
                             },
@@ -142,23 +175,27 @@ export default function Philo() {
             initSplitText();
 
             if (tagRef.current) {
-                gsap.from(tagRef.current, {
-                    y: 24,
-                    opacity: 0,
-                    duration: 0.9,
-                    ease: "power3.out",
-                    scrollTrigger: {
-                        trigger: tagRef.current,
-                        start: "top 88%",
-                        toggleActions: "play none none reverse",
-                    },
-                });
+                gsap.fromTo(
+                    tagRef.current,
+                    { y: 24, opacity: 0 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.9,
+                        ease: "power3.out",
+                        scrollTrigger: {
+                            trigger: tagRef.current,
+                            start: "top 88%",
+                            toggleActions: "play none none reverse",
+                        },
+                    }
+                );
             }
 
             const mm = gsap.matchMedia();
 
             mm.add("(min-width: 769px)", () => {
-                if (infoCardRef.current) {
+                if (infoCardRef.current && imageSectionRef.current) {
                     gsap.fromTo(
                         infoCardRef.current,
                         { y: 24 },
@@ -179,6 +216,16 @@ export default function Philo() {
             ScrollTrigger.sort();
             ScrollTrigger.refresh();
 
+            const handleWindowLoad = () => {
+                if (isCancelled) return;
+                ScrollTrigger.sort();
+                ScrollTrigger.refresh();
+            };
+
+            if (typeof window !== "undefined" && document.readyState !== "complete") {
+                window.addEventListener("load", handleWindowLoad, { once: true });
+            }
+
             if (typeof document !== "undefined" && document.fonts?.status !== "loaded") {
                 void document.fonts.ready.then(() => {
                     if (isCancelled) return;
@@ -190,12 +237,10 @@ export default function Philo() {
 
             return () => {
                 isCancelled = true;
-                titleTween?.scrollTrigger?.kill();
-                titleTween?.kill();
-                headerTitleSplit?.revert();
-                infoTimeline?.scrollTrigger?.kill();
-                infoTimeline?.kill();
-                infoHeadingSplit?.revert();
+                if (typeof window !== "undefined") {
+                    window.removeEventListener("load", handleWindowLoad);
+                }
+                cleanupSplitAnimations();
                 mm.revert();
             };
         },
@@ -205,9 +250,9 @@ export default function Philo() {
     return (
         <section ref={philoRef} className={styles.philo}>
             <div ref={headerRef} className={styles.upperSection}>
-        <span ref={tagRef} className={styles.tag}>
-          {t("tag")}
-        </span>
+                <span ref={tagRef} className={styles.tag}>
+                    {t("tag")}
+                </span>
                 <h2 ref={titleRef} className={styles.title} key={locale}>
                     <span>{t("title.line1")}</span>
                     <span>{t("title.line2")}</span>
@@ -220,7 +265,8 @@ export default function Philo() {
                     src={philoBanner}
                     alt={t("imageAlt")}
                     fill
-                    sizes="100vw"
+                    sizes="(max-width: 768px) 220vw, 100vw"
+                    quality={95}
                     loading="eager"
                     className={styles.bannerImage}
                 />
@@ -241,7 +287,9 @@ export default function Philo() {
                             ))}
                         </div>
 
-                        <p ref={infoDescRef} className={styles.infoDesc}>{t("infoDesc")}</p>
+                        <p ref={infoDescRef} className={styles.infoDesc}>
+                            {t("infoDesc")}
+                        </p>
 
                         <Link
                             ref={ctaRef}
@@ -251,23 +299,23 @@ export default function Philo() {
                         >
                             <PerspectiveText label={t("cta")} className={styles.buttonText} />
                             <span className={styles.arrowCircle}>
-                <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 14 14"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                >
-                  <path
-                      d="M1 7H13M13 7L7.5 1.5M13 7L7.5 12.5"
-                      stroke="#232323"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
+                                <svg
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 14 14"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M1 7H13M13 7L7.5 1.5M13 7L7.5 12.5"
+                                        stroke="#232323"
+                                        strokeWidth="1.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    />
+                                </svg>
+                            </span>
                         </Link>
                     </div>
                 </div>

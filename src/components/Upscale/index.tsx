@@ -108,9 +108,18 @@ export default function Upscale({
 
     const syncCanvasSize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      renderFrame(Math.round(playheadRef.current.index), true);
+      const nextWidth = Math.floor(canvas.clientWidth * dpr) || Math.floor(window.innerWidth * dpr);
+      const nextHeight = Math.floor(canvas.clientHeight * dpr) || Math.floor(window.innerHeight * dpr);
+
+      if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+        if (ctxRef.current) {
+          ctxRef.current.imageSmoothingEnabled = true;
+          ctxRef.current.imageSmoothingQuality = "high";
+        }
+        renderFrame(Math.round(playheadRef.current.index), true);
+      }
     };
 
     const loadSlot = (slotIdx: number) =>
@@ -155,13 +164,26 @@ export default function Upscale({
       }
     };
 
+    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    let lastW = window.innerWidth;
+    const handleResize = () => {
+      const w = window.innerWidth;
+      if (coarsePointer && w === lastW) return;
+      lastW = w;
+      syncCanvasSize();
+    };
+
     syncCanvasSize();
+    if (ctxRef.current) {
+      ctxRef.current.imageSmoothingEnabled = true;
+      ctxRef.current.imageSmoothingQuality = "high";
+    }
     loadProgressively();
 
-    window.addEventListener("resize", syncCanvasSize);
+    window.addEventListener("resize", handleResize);
     return () => {
       isCancelled = true;
-      window.removeEventListener("resize", syncCanvasSize);
+      window.removeEventListener("resize", handleResize);
     };
   }, [totalFrames, frameStep]);
 

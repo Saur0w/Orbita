@@ -314,7 +314,8 @@ export default function Finish() {
                 src={item.image}
                 alt={item.alt}
                 fill
-                sizes="100vw"
+                sizes="(max-width: 768px) 200vw, 100vw"
+                quality={95}
                 loading="eager"
                 className={styles.stageImage}
               />
@@ -331,6 +332,7 @@ export default function Finish() {
               alt={t("previewAlt")}
               fill
               sizes="(max-width: 768px) 42px, 240px"
+              quality={90}
             />
           </div>
           <Link

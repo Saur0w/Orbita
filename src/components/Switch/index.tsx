@@ -200,7 +200,12 @@ export default function Switch() {
         }
       );
 
+      const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+      let lastWidth = window.innerWidth;
       const handleResize = () => {
+        const w = window.innerWidth;
+        if (coarsePointer && w === lastWidth) return;
+        lastWidth = w;
         updateMaskCenter();
         ScrollTrigger.refresh();
       };

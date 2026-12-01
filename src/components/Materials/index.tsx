@@ -282,6 +282,8 @@ export default function Materials() {
                           src={item.image}
                           alt={item.alt}
                           fill
+                          sizes="(max-width: 768px) 170vw, (max-width: 1024px) 95vw, 35vw"
+                          quality={90}
                           className={styles.image}
                       />
                     </div>

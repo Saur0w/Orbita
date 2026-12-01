@@ -77,7 +77,7 @@ const MOBILE_QUERY = "(max-width: 767px)";
 const OPTIMIZE_PILL_IMAGES = true;
 const pillImageSrc = (src: string) =>
     OPTIMIZE_PILL_IMAGES
-        ? `/_next/image?url=${encodeURIComponent(src)}&w=640&q=75`
+        ? `/_next/image?url=${encodeURIComponent(src)}&w=640&q=90`
         : src;
 
 const PILL_ORIGINS: Record<string, Record<CardId, string>> = {
@@ -572,7 +572,8 @@ export default function Des() {
                                     alt={t("mobilePreorder.alt")}
                                     fill
                                     loading="eager"
-                                    sizes="(max-width: 768px) 50vw, 250px"
+                                    sizes="(max-width: 768px) 60vw, 250px"
+                                    quality={90}
                                     className={styles.mobilePreorderThumb}
                                 />
                             </div>
@@ -599,7 +600,8 @@ export default function Des() {
                                     alt={card.alt}
                                     fill
                                     loading="eager"
-                                    sizes="(max-width: 768px) 90vw, 55vw"
+                                    sizes="(max-width: 768px) 130vw, 65vw"
+                                    quality={90}
                                     className={styles.cardImage}
                                 />
                             </div>

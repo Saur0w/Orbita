@@ -147,6 +147,8 @@ export default function Features() {
                         src={card.src}
                         alt={card.title}
                         fill
+                        sizes="(max-width: 768px) 200vw, 33vw"
+                        quality={95}
                         className={styles.cardImage}
                     />
                   </div>

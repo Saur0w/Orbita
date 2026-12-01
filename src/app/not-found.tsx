@@ -4,11 +4,7 @@ import { getTranslations } from "next-intl/server";
 import styles from "./not-found.module.css";
 
 export const metadata: Metadata = {
-  title: "Page not found",
-  robots: {
-    index: false,
-    follow: true,
-  },
+  title: "Page not found — Orbita",
 };
 
 export default async function NotFound() {

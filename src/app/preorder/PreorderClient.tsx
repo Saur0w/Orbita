@@ -189,7 +189,8 @@ export default function PreorderClient() {
                                     src={color.image}
                                     alt={`${t("imageAlt")} — ${colorName}`}
                                     fill
-                                    sizes="(max-width: 899px) 100vw, 50vw"
+                                    sizes="(max-width: 899px) 130vw, 75vw"
+                                    quality={95}
                                     priority
                                     className={styles.productImage}
                                 />
@@ -275,6 +276,7 @@ export default function PreorderClient() {
                                     alt=""
                                     fill
                                     sizes="48px"
+                                    quality={90}
                                     className={styles.thumbImage}
                                 />
                             </span>

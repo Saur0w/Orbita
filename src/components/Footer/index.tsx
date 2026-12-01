@@ -471,9 +471,9 @@ export default function Footer() {
                         src={FooterImage}
                         alt={t("bannerAlt")}
                         fill
-                        sizes="100vw"
+                        sizes="(max-width: 768px) 190vw, 100vw"
+                        quality={95}
                         className={styles.bannerImage}
-                        unoptimized
                     />
                 </div>
 
@@ -486,6 +486,7 @@ export default function Footer() {
                                     alt={t("cardAlt")}
                                     fill
                                     sizes="252px"
+                                    quality={90}
                                     className={styles.cardImage}
                                 />
                             </div>
