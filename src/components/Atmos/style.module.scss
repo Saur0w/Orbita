@@ -133,6 +133,12 @@
                         object-position: 25% 50%;
                     }
                 }
+
+                &[data-mode="night"] img {
+                    @media (max-width: 768px) {
+                        object-position: 35% 50%;
+                    }
+                }
             }
 
             .card {
