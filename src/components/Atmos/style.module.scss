@@ -127,6 +127,12 @@
                 img {
                     object-fit: cover;
                 }
+
+                &[data-mode="focus"] img {
+                    @media (max-width: 768px) {
+                        object-position: 30% 50%;
+                    }
+                }
             }
 
             .card {

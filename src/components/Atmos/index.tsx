@@ -295,6 +295,7 @@ export default function Atmos() {
                       ref={(el) => {
                         slidesRef.current[i] = el;
                       }}
+                      data-mode={item.key}
                       className={styles.slide}
                       style={{ zIndex: i + 1 }}
                   >
